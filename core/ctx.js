@@ -14,7 +14,8 @@ module.exports = {
     mutedIds: [],           // anime she muted
     sound: true,
     pollMinutes: 20,
-    skinDir: '',
+    skinDir: '',            // app-owned folder holding her copy of the pet
+    skinName: '',           // original file name, for display
     speed: 2,
     firstRunDone: false,
     newsFeeds: [

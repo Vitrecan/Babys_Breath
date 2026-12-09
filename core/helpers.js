@@ -38,8 +38,9 @@ function settingsState() {
     mutedIds: ctx.config.mutedIds,
     sound: ctx.config.sound,
     startup: app.getLoginItemSettings().openAtLogin,
-    skinDir: ctx.config.skinDir,
+    skinName: ctx.config.skinName,
     firstRun: ctx.firstRun,
+    packaged: app.isPackaged,
   };
 }
 

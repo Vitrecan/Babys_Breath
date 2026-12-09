@@ -1,7 +1,9 @@
 // STEP 11: settings window IPC: search, add, remove, mute, sound, startup, pet picker, test
-const { ipcMain, dialog } = require('electron');
+const { app, ipcMain, dialog } = require('electron');
+const fs = require('fs');
+const path = require('path');
 const ctx = require('../core/ctx');
-const { anilist, saveConfig, syncWatchlist, setStartup, settingsState, loadSkin } = require('../core/helpers');
+const { anilist, readJson, writeJson, saveConfig, syncWatchlist, setStartup, settingsState, loadSkin } = require('../core/helpers');
 
 module.exports = async function step11_wireSettings() {
   const h = (name, fn) => ipcMain.handle('settings:' + name, async (_, arg) => fn(arg));
@@ -36,14 +38,56 @@ module.exports = async function step11_wireSettings() {
   });
 
   h('setSound', (on) => { ctx.config.sound = !!on; saveConfig(); return settingsState(); });
-  h('setStartup', (on) => { setStartup(!!on); return { ...settingsState(), startup: !!on }; });
+  h('setStartup', (on) => { setStartup(!!on); return settingsState(); });
+
+  // She picks ONE file. We copy it into app data, so moving or deleting the original is fine.
+  //   image (.gif .png .webp .jpg)  -> single-image pet (animated GIF/WebP keeps moving)
+  //   .json (sprite sheet config)   -> sprite-sheet pet; the sheet image named inside is copied too
+  const petDir = () => path.join(app.getPath('userData'), 'pet');
 
   h('pickSkin', async () => {
-    const r = await dialog.showOpenDialog(ctx.settingsWin, { properties: ['openDirectory'] });
-    if (!r.canceled) { ctx.config.skinDir = r.filePaths[0]; saveConfig(); await loadSkin(); }
+    const r = await dialog.showOpenDialog(ctx.settingsWin, {
+      properties: ['openFile'],
+      filters: [{ name: 'Pet image or sprite sheet', extensions: ['gif', 'png', 'webp', 'jpg', 'jpeg', 'json'] }],
+    });
+    if (r.canceled) return settingsState();
+    const src = r.filePaths[0];
+    let copies; // [{ from, to }]
+
+    if (/\.json$/i.test(src)) {
+      const meta = readJson(src, null);
+      const sheet = meta && meta.sheet && path.join(path.dirname(src), path.basename(meta.sheet));
+      if (!sheet || !fs.existsSync(sheet) || !meta.frameSize || !meta.states || !meta.states.idle) {
+        dialog.showErrorBox('Cannot use this pet', 'The .json needs "sheet", "frameSize" and an "idle" state, and the sheet image must be next to it.');
+        return settingsState();
+      }
+      copies = [{ from: sheet, to: path.basename(sheet) }];
+      meta.sheet = path.basename(sheet);
+      var skinMeta = meta;
+    } else {
+      copies = [{ from: src, to: 'pet' + path.extname(src).toLowerCase() }];
+    }
+
+    // checks passed: only now replace the old pet
+    const dir = petDir();
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    for (const c of copies) fs.copyFileSync(c.from, path.join(dir, c.to));
+    if (skinMeta) writeJson(path.join(dir, 'skin.json'), skinMeta);
+
+    ctx.config.skinDir = dir;
+    ctx.config.skinName = path.basename(src);
+    saveConfig();
+    await loadSkin();
     return settingsState();
   });
-  h('resetSkin', async () => { ctx.config.skinDir = ''; saveConfig(); await loadSkin(); return settingsState(); });
+
+  h('resetSkin', async () => {
+    fs.rmSync(petDir(), { recursive: true, force: true });
+    ctx.config.skinDir = ''; ctx.config.skinName = '';
+    saveConfig(); await loadSkin();
+    return settingsState();
+  });
 
   h('test', () => ctx.emit({ text: 'Hi! This is how I will tell you about new episodes!' }));
 };

@@ -18,7 +18,9 @@ function renderMine() {
 function renderOptions() {
   $('sound').checked = state.sound;
   $('startup').checked = state.startup;
-  $('skinName').textContent = state.skinDir ? state.skinDir : 'Built-in pet';
+  $('startup').disabled = !state.packaged;
+  $('startupNote').textContent = state.packaged ? '' : 'Only works in the installed app, not when started with npm start.';
+  $('skinName').textContent = state.skinName || 'Built-in pet';
   $('welcome').style.display = state.firstRun ? 'block' : 'none';
   renderMine();
 }
