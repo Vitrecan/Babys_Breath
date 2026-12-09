@@ -16,9 +16,10 @@ const DEFAULT_STILL = 'data:image/svg+xml;utf8,' + encodeURIComponent(
 function render() {
   petEl.style.setProperty('--dir', dir);
   petEl.className = '';
+  const visual = state === 'chase' ? 'walk' : state; // chase looks like walking unless the sheet has its own row
   if (skin && skin.sheetUrl) {
     const [fw, fh] = skin.frameSize;
-    const st = skin.states[state] || skin.states.idle;
+    const st = skin.states[state] || skin.states[visual] || skin.states.idle;
     frame = (frame + 1) % st.frames;
     petEl.style.width = fw + 'px';
     petEl.style.height = fh + 'px';
@@ -29,7 +30,7 @@ function render() {
     petEl.style.backgroundImage = `url("${(skin && skin.stillUrl) || DEFAULT_STILL}")`;
     petEl.style.backgroundSize = 'contain';
     petEl.style.transform = `scaleX(${dir})`;
-    if (['walk', 'react', 'sleep'].includes(state)) petEl.classList.add('still-' + state);
+    if (['walk', 'react', 'sleep', 'fall'].includes(visual)) petEl.classList.add('still-' + visual);
   }
 }
 setInterval(render, 120);

@@ -1,8 +1,8 @@
-// STEP 13: first-run welcome: open settings, pet says hi, start with Windows
+// STEP 15: first-run welcome: open settings, pet says hi, start with Windows
 const ctx = require('../core/ctx');
 const { setStartup, openSettings, saveConfig } = require('../core/helpers');
 
-module.exports = async function step13_firstRunWelcome() {
+module.exports = async function step15_firstRunWelcome() {
   if (!ctx.firstRun) return;
   setStartup(true); // she can turn this off in Settings
   openSettings();

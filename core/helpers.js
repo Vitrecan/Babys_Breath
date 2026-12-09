@@ -1,5 +1,5 @@
 // Shared helpers used by several steps. No step logic lives here.
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -28,6 +28,16 @@ function setState(state) {
     ctx.win.webContents.send('pet:state', { state, dir: ctx.brain.dir });
 }
 
+// which screen the pet is on (by window centre), and where its floor is (top of taskbar)
+function petDisplay() {
+  const [x, y] = ctx.win.getPosition();
+  return screen.getDisplayNearestPoint({ x: x + ctx.WIN_W / 2, y: y + ctx.WIN_H / 2 });
+}
+function floorY() {
+  const a = petDisplay().workArea; // work area = screen minus taskbar
+  return a.y + a.height - ctx.WIN_H;
+}
+
 function syncWatchlist() { ctx.watchedIds = ctx.config.watched.map((w) => w.id); }
 
 function setStartup(on) { if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: on }); }
@@ -41,6 +51,7 @@ function settingsState() {
     skinName: ctx.config.skinName,
     firstRun: ctx.firstRun,
     packaged: app.isPackaged,
+    hiddenUntil: ctx.hiddenUntil,
   };
 }
 
@@ -72,5 +83,5 @@ async function loadSkin() {
 
 module.exports = {
   readJson, writeJson, saveSeen, saveConfig, pick, titleOf, anilist,
-  setState, syncWatchlist, setStartup, settingsState, openSettings, loadSkin,
+  setState, petDisplay, floorY, syncWatchlist, setStartup, settingsState, openSettings, loadSkin,
 };

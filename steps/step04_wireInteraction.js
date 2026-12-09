@@ -13,6 +13,7 @@ module.exports = async function step04_wireInteraction() {
   ipcMain.on('pet:dragStart', () => {
     const c = screen.getCursorScreenPoint(), [x, y] = ctx.win.getPosition();
     ctx.brain.dragging = true;
+    ctx.brain.falling = false;
     ctx.brain.dragOffset = { x: c.x - x, y: c.y - y };
     setState('dragged');
   });
@@ -36,6 +37,12 @@ module.exports = async function step04_wireInteraction() {
   ipcMain.on('pet:menu', () => {
     Menu.buildFromTemplate([
       { label: 'Settings', click: openSettings },
+      { label: 'Hide for...', submenu: [
+        { label: '1 hour', click: () => ctx.hideFor(1) },
+        { label: '2 hours', click: () => ctx.hideFor(2) },
+        { label: '4 hours', click: () => ctx.hideFor(4) },
+        { label: 'Other amount... (in Settings)', click: openSettings },
+      ] },
       { label: 'Sound', type: 'checkbox', checked: ctx.config.sound, click: (i) => { ctx.config.sound = i.checked; saveConfig(); } },
       { type: 'separator' },
       { label: 'Quit', click: () => app.quit() },

@@ -48,7 +48,13 @@
   <div class="row"><div class="t"><b>My pet</b><small id="skinName"></small></div>
     <button class="ghost" id="pickSkin">Change pet...</button>
     <button class="ghost" id="resetSkin">Default</button></div>
-  <button id="test" style="margin-top:10px">Say hi (test)</button>
+  <h2>Hide the pet</h2>
+  <div class="row"><div class="t"><b>Hide for</b><small id="hideNote"></small></div>
+    <input type="number" id="hours" value="1" min="0.25" max="72" step="0.25" style="width:72px;padding:6px;border:2px solid #f3b6d0;border-radius:8px"> hours
+    <button id="hide">Hide</button>
+    <button class="ghost" id="showNow">Show now</button></div>
+  <div class="muted">Half an hour = 0.5. News that arrives while hidden waits for you.</div>
+  <button id="test" style="margin-top:14px">Say hi (test)</button>
 </main>
 <script src="settings.js"></script>
 </body>

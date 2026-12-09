@@ -14,7 +14,9 @@
   .still-walk { animation: bob .4s infinite alternate; }
   .still-react { animation: hop .3s infinite alternate; }
   .still-sleep { opacity: .6; }
+  .still-fall { animation: tumble .25s infinite alternate; }
   @keyframes bob { to { transform: translateY(-6px) scaleX(var(--dir)); } }
+  @keyframes tumble { from { transform: rotate(-12deg) scaleX(var(--dir)); } to { transform: rotate(12deg) scaleX(var(--dir)); } }
   @keyframes hop { to { transform: translateY(-24px) scaleX(var(--dir)); } }
 </style>
 </head>

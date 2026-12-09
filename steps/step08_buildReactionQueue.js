@@ -1,11 +1,11 @@
-// STEP 7: reaction queue: one reaction at a time. Defines ctx.emit({ text, url, mediaId, silent })
+// STEP 8: reaction queue: one reaction at a time. Defines ctx.emit({ text, url, mediaId, silent })
 const { shell } = require('electron');
 const ctx = require('../core/ctx');
 const { setState } = require('../core/helpers');
 
-module.exports = async function step07_buildReactionQueue() {
+module.exports = async function step08_buildReactionQueue() {
   const drain = () => {
-    if (ctx.busy || !ctx.queue.length) return;
+    if (ctx.busy || !ctx.queue.length || ctx.hiddenUntil > Date.now()) return; // wait while hidden
     ctx.busy = true;
     const evt = ctx.queue.shift();
     setState('react');
@@ -13,6 +13,8 @@ module.exports = async function step07_buildReactionQueue() {
     if (ctx.config.sound && !evt.silent) shell.beep();
     setTimeout(() => { ctx.busy = false; setState('idle'); drain(); }, 7500);
   };
+
+  ctx.drain = drain;
 
   ctx.emit = (evt) => {
     if (evt.mediaId && ctx.config.mutedIds.includes(evt.mediaId)) return; // she muted this anime

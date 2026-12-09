@@ -1,4 +1,4 @@
-// STEP 10: news watcher: RSS item must match a watched title AND a keyword
+// STEP 12: news watcher: RSS item must match a watched title AND a keyword
 const ctx = require('../core/ctx');
 const { saveSeen } = require('../core/helpers');
 
@@ -24,7 +24,7 @@ async function pollNewsOnce() {
   saveSeen();
 }
 
-module.exports = async function step10_pollNews() {
+module.exports = async function step12_pollNews() {
   const run = () => pollNewsOnce().catch((e) => console.error('news poll fail:', e.message));
   await run();
   ctx.timers.push(setInterval(run, ctx.config.pollMinutes * 60 * 1000));

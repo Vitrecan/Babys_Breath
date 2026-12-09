@@ -16,6 +16,7 @@ module.exports = {
     pollMinutes: 20,
     skinDir: '',            // app-owned folder holding her copy of the pet
     skinName: '',           // original file name, for display
+    hiddenUntil: 0,         // ms timestamp, 0 = visible
     speed: 2,
     firstRunDone: false,
     newsFeeds: [
@@ -39,11 +40,15 @@ module.exports = {
   watchedIds: [],
   titleIndex: [],                  // [{ id, keys: [lowercase titles] }]
   skin: null,
-  brain: { state: 'idle', dir: 1, dragging: false, dragOffset: null },
+  brain: { state: 'idle', dir: 1, dragging: false, dragOffset: null, falling: false, vy: 0, chaseUntil: 0 },
+  hiddenUntil: 0,                  // ms timestamp, 0 = visible
   queue: [], busy: false, lastEvent: null,
   timers: [], airingTimers: [],
   polling: false,
   firstRun: false,
-  emit: null,                      // set by step07
-  pollNow: null,                   // set by step09
+  emit: null,                      // set by step08
+  pollNow: null,                   // set by step11
+  drain: null,                     // set by step08 (play queued reactions)
+  hideFor: null,                   // set by step09 (hours)
+  showPet: null,                   // set by step09
 };

@@ -14,13 +14,15 @@ const STEPS = [
   require('./steps/step04_wireInteraction'),
   require('./steps/step05_startBrain'),
   require('./steps/step06_startWalkLoop'),
-  require('./steps/step07_buildReactionQueue'),
-  require('./steps/step08_resolveWatchlist'),
-  require('./steps/step09_pollAnime'),
-  require('./steps/step10_pollNews'),
-  require('./steps/step11_wireSettings'),
-  require('./steps/step12_createTray'),
-  require('./steps/step13_firstRunWelcome'),
+  require('./steps/step07_startGravity'),
+  require('./steps/step08_buildReactionQueue'),
+  require('./steps/step09_hideControl'),
+  require('./steps/step10_resolveWatchlist'),
+  require('./steps/step11_pollAnime'),
+  require('./steps/step12_pollNews'),
+  require('./steps/step13_wireSettings'),
+  require('./steps/step14_createTray'),
+  require('./steps/step15_firstRunWelcome'),
 ];
 
 async function main() {

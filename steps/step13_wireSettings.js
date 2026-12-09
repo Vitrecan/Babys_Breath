@@ -1,11 +1,11 @@
-// STEP 11: settings window IPC: search, add, remove, mute, sound, startup, pet picker, test
+// STEP 13: settings window IPC: search, add, remove, mute, sound, startup, pet picker, test
 const { app, ipcMain, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const ctx = require('../core/ctx');
 const { anilist, readJson, writeJson, saveConfig, syncWatchlist, setStartup, settingsState, loadSkin } = require('../core/helpers');
 
-module.exports = async function step11_wireSettings() {
+module.exports = async function step13_wireSettings() {
   const h = (name, fn) => ipcMain.handle('settings:' + name, async (_, arg) => fn(arg));
 
   h('getState', () => settingsState());
@@ -88,6 +88,9 @@ module.exports = async function step11_wireSettings() {
     saveConfig(); await loadSkin();
     return settingsState();
   });
+
+  h('hideFor', (hours) => { ctx.hideFor(hours); return settingsState(); });
+  h('showNow', () => { ctx.showPet(); return settingsState(); });
 
   h('test', () => ctx.emit({ text: 'Hi! This is how I will tell you about new episodes!' }));
 };

@@ -1,4 +1,4 @@
-// STEP 9: AniList poll: new episode, new season, new sequel.
+// STEP 11: AniList poll: new episode, new season, new sequel.
 // First sight of a title = baseline only, no reaction.
 const ctx = require('../core/ctx');
 const { anilist, titleOf, saveSeen } = require('../core/helpers');
@@ -54,7 +54,7 @@ async function pollAnimeOnce() {
   } finally { ctx.polling = false; }
 }
 
-module.exports = async function step09_pollAnime() {
+module.exports = async function step11_pollAnime() {
   const run = () => pollAnimeOnce().catch((e) => console.error('anime poll fail:', e.message));
   ctx.pollNow = run;
   await run();

@@ -22,6 +22,10 @@ function renderOptions() {
   $('startupNote').textContent = state.packaged ? '' : 'Only works in the installed app, not when started with npm start.';
   $('skinName').textContent = state.skinName || 'Built-in pet';
   $('welcome').style.display = state.firstRun ? 'block' : 'none';
+  const hiding = state.hiddenUntil > Date.now();
+  $('hideNote').textContent = hiding
+    ? 'Hidden until ' + new Date(state.hiddenUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : 'Pet is visible';
   renderMine();
 }
 
@@ -70,6 +74,12 @@ $('sound').addEventListener('change', async (e) => { state = await window.api.se
 $('startup').addEventListener('change', async (e) => { state = await window.api.setStartup(e.target.checked); renderOptions(); });
 $('pickSkin').addEventListener('click', async () => { state = await window.api.pickSkin(); renderOptions(); });
 $('resetSkin').addEventListener('click', async () => { state = await window.api.resetSkin(); renderOptions(); });
+$('hide').addEventListener('click', async () => {
+  const h = Number($('hours').value);
+  if (!(h > 0)) { $('hideNote').textContent = 'Type a number of hours, like 1 or 0.5'; return; }
+  state = await window.api.hideFor(h); renderOptions();
+});
+$('showNow').addEventListener('click', async () => { state = await window.api.showNow(); renderOptions(); });
 $('test').addEventListener('click', () => window.api.test());
 
 refresh();

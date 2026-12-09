@@ -12,4 +12,6 @@ contextBridge.exposeInMainWorld('api', {
   pickSkin: call('pickSkin'),
   resetSkin: call('resetSkin'),
   test: call('test'),
+  hideFor: call('hideFor'),
+  showNow: call('showNow'),
 });
