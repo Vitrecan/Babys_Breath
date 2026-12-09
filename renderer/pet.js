@@ -1,7 +1,9 @@
 const petEl = document.getElementById('pet');
 const bubble = document.getElementById('bubble');
+const btext = document.getElementById('btext');
+const bmute = document.getElementById('bmute');
 
-let skin = null, state = 'idle', dir = 1, frame = 0, bubbleUrl = null, bubbleTimer = null;
+let skin = null, state = 'idle', dir = 1, frame = 0, bubbleUrl = null, bubbleMediaId = null, bubbleTimer = null;
 
 // built-in default pet: simple blob (still image mode)
 const DEFAULT_STILL = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -32,14 +34,18 @@ function render() {
 }
 setInterval(render, 120);
 
+function hideBubble() { bubble.style.display = 'none'; window.pet.hover(false); }
+
 window.pet.onSkin((s) => { skin = s; });
 window.pet.onState((s) => { state = s.state; dir = s.dir; });
 window.pet.onSay((m) => {
-  bubble.textContent = m.text;
+  btext.textContent = m.text;
   bubbleUrl = m.url || null;
+  bubbleMediaId = m.mediaId || null;
+  bmute.style.display = bubbleMediaId ? 'block' : 'none';
   bubble.style.display = 'block';
   clearTimeout(bubbleTimer);
-  bubbleTimer = setTimeout(() => { bubble.style.display = 'none'; window.pet.hover(false); }, m.ms || 7000);
+  bubbleTimer = setTimeout(hideBubble, m.ms || 7000);
 });
 
 // click-through control: only grab mouse when over pet or bubble
@@ -47,10 +53,27 @@ for (const el of [petEl, bubble]) {
   el.addEventListener('mouseenter', () => window.pet.hover(true));
   el.addEventListener('mouseleave', () => window.pet.hover(false));
 }
-bubble.addEventListener('click', () => { if (bubbleUrl) window.pet.openUrl(bubbleUrl); bubble.style.display = 'none'; });
+bubble.addEventListener('click', () => { if (bubbleUrl) window.pet.openUrl(bubbleUrl); hideBubble(); });
+bmute.addEventListener('click', (e) => {
+  e.stopPropagation();
+  window.pet.muteTitle(bubbleMediaId);
+  btext.textContent = 'OK, I will stay quiet about that one.';
+  bmute.style.display = 'none';
+  bubbleUrl = null;
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(hideBubble, 2500);
+});
 
-// drag
-let dragging = false;
-petEl.addEventListener('mousedown', () => { dragging = true; window.pet.dragStart(); });
-window.addEventListener('mousemove', () => { if (dragging) window.pet.dragMove(); });
-window.addEventListener('mouseup', () => { if (dragging) { dragging = false; window.pet.dragEnd(); } });
+// drag vs click vs right-click
+let dragging = false, moved = false;
+petEl.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  dragging = true; moved = false; window.pet.dragStart();
+});
+window.addEventListener('mousemove', () => { if (dragging) { moved = true; window.pet.dragMove(); } });
+window.addEventListener('mouseup', () => {
+  if (!dragging) return;
+  dragging = false; window.pet.dragEnd();
+  if (!moved) window.pet.click();
+});
+petEl.addEventListener('contextmenu', (e) => { e.preventDefault(); window.pet.menu(); });

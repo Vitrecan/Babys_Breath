@@ -8,5 +8,8 @@ contextBridge.exposeInMainWorld('pet', {
   dragStart: () => ipcRenderer.send('pet:dragStart'),
   dragMove:  () => ipcRenderer.send('pet:dragMove'),
   dragEnd:   () => ipcRenderer.send('pet:dragEnd'),
+  click:     () => ipcRenderer.send('pet:click'),
+  menu:      () => ipcRenderer.send('pet:menu'),
   openUrl:   (url) => ipcRenderer.send('pet:openUrl', url),
+  muteTitle: (id) => ipcRenderer.send('pet:muteTitle', id),
 });

@@ -1,0 +1,75 @@
+// Shared helpers used by several steps. No step logic lives here.
+const { app, BrowserWindow } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { pathToFileURL } = require('url');
+const ctx = require('./ctx');
+
+const readJson = (p, fallback) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fallback; } };
+const writeJson = (p, data) => fs.writeFileSync(p, JSON.stringify(data, null, 2));
+const saveSeen = () => writeJson(ctx.paths.seen, ctx.seen);
+const saveConfig = () => writeJson(ctx.paths.config, ctx.config);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const titleOf = (m) => m.title.english || m.title.romaji;
+
+async function anilist(query, variables) {
+  const res = await fetch('https://graphql.anilist.co', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (!res.ok) throw new Error('AniList ' + res.status);
+  return (await res.json()).data;
+}
+
+function setState(state) {
+  ctx.brain.state = state;
+  if (ctx.win && !ctx.win.isDestroyed())
+    ctx.win.webContents.send('pet:state', { state, dir: ctx.brain.dir });
+}
+
+function syncWatchlist() { ctx.watchedIds = ctx.config.watched.map((w) => w.id); }
+
+function setStartup(on) { if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: on }); }
+
+function settingsState() {
+  return {
+    watched: ctx.config.watched,
+    mutedIds: ctx.config.mutedIds,
+    sound: ctx.config.sound,
+    startup: app.getLoginItemSettings().openAtLogin,
+    skinDir: ctx.config.skinDir,
+    firstRun: ctx.firstRun,
+  };
+}
+
+function openSettings() {
+  if (ctx.settingsWin && !ctx.settingsWin.isDestroyed()) { ctx.settingsWin.show(); ctx.settingsWin.focus(); return; }
+  ctx.settingsWin = new BrowserWindow({
+    width: 580, height: 760, title: 'Babys Breath', icon: ctx.ICON, autoHideMenuBar: true,
+    webPreferences: { preload: path.join(ctx.ROOT, 'preload-settings.js'), contextIsolation: true },
+  });
+  ctx.settingsWin.setMenu(null);
+  ctx.settingsWin.loadFile(path.join(ctx.ROOT, 'renderer', 'settings.html'));
+}
+
+// skinDir has skin.json + sheet.png -> sprite sheet; any one image -> still; else built-in default
+async function loadSkin() {
+  const dir = ctx.config.skinDir;
+  ctx.skin = null;
+  if (dir && fs.existsSync(dir)) {
+    const meta = readJson(path.join(dir, 'skin.json'), null);
+    if (meta && meta.sheet && fs.existsSync(path.join(dir, meta.sheet))) {
+      ctx.skin = { sheetUrl: pathToFileURL(path.join(dir, meta.sheet)).href, frameSize: meta.frameSize, states: meta.states };
+    } else {
+      const img = fs.readdirSync(dir).find((f) => /\.(png|jpe?g|gif|webp)$/i.test(f));
+      if (img) ctx.skin = { stillUrl: pathToFileURL(path.join(dir, img)).href };
+    }
+  }
+  if (ctx.win && !ctx.win.isDestroyed()) ctx.win.webContents.send('pet:skin', ctx.skin);
+}
+
+module.exports = {
+  readJson, writeJson, saveSeen, saveConfig, pick, titleOf, anilist,
+  setState, syncWatchlist, setStartup, settingsState, openSettings, loadSkin,
+};

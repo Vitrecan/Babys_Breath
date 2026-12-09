@@ -8,6 +8,7 @@
   #bubble { position: absolute; bottom: 136px; left: -40px; width: 200px; padding: 8px 10px;
             background: #fff; color: #111; border-radius: 10px; font: 13px sans-serif;
             box-shadow: 0 2px 8px rgba(0,0,0,.3); display: none; cursor: pointer; }
+  #bmute { display: none; margin-top: 6px; font-size: 11px; color: #888; text-decoration: underline; }
   #pet { position: absolute; bottom: 0; left: 0; width: 128px; height: 128px; cursor: grab;
          background-repeat: no-repeat; transform-origin: center bottom; }
   .still-walk { animation: bob .4s infinite alternate; }
@@ -19,7 +20,7 @@
 </head>
 <body>
   <div id="wrap">
-    <div id="bubble"></div>
+    <div id="bubble"><span id="btext"></span><div id="bmute">mute this anime</div></div>
     <div id="pet"></div>
   </div>
   <script src="pet.js"></script>

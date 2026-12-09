@@ -1,11 +1,22 @@
 {
-  "name": "anime-pet",
-  "version": "0.1.0",
+  "name": "babys_breath",
+  "version": "1.0.0",
+  "description": "A little desktop pet that tells you when your anime has news",
+  "author": "Vincent",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^45.2.2"
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.vincent.babysbreath",
+    "productName": "Babys Breath",
+    "files": ["main.js", "core/**", "steps/**", "preload.js", "preload-settings.js", "renderer/**", "assets/**"],
+    "win": { "target": "nsis", "icon": "assets/icon.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true }
   }
 }
