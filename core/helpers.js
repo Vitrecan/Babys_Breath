@@ -52,6 +52,8 @@ function settingsState() {
     firstRun: ctx.firstRun,
     packaged: app.isPackaged,
     hiddenUntil: ctx.hiddenUntil,
+    version: app.getVersion(),
+    updateReady: ctx.updateReady,
   };
 }
 

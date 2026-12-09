@@ -36,6 +36,7 @@ module.exports = async function step04_wireInteraction() {
 
   ipcMain.on('pet:menu', () => {
     Menu.buildFromTemplate([
+      ...(ctx.updateReady ? [{ label: `Restart to update (v${ctx.updateReady})`, click: () => ctx.installUpdate() }] : []),
       { label: 'Settings', click: openSettings },
       { label: 'Hide for...', submenu: [
         { label: '1 hour', click: () => ctx.hideFor(1) },

@@ -22,6 +22,7 @@ function renderOptions() {
   $('startupNote').textContent = state.packaged ? '' : 'Only works in the installed app, not when started with npm start.';
   $('skinName').textContent = state.skinName || 'Built-in pet';
   $('welcome').style.display = state.firstRun ? 'block' : 'none';
+  $('version').textContent = 'Version ' + state.version + (state.updateReady ? '  (update ' + state.updateReady + ' ready, restart to install)' : '');
   const hiding = state.hiddenUntil > Date.now();
   $('hideNote').textContent = hiding
     ? 'Hidden until ' + new Date(state.hiddenUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })

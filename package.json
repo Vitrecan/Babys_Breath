@@ -15,8 +15,35 @@
   "build": {
     "appId": "com.vincent.babysbreath",
     "productName": "Babys Breath",
-    "files": ["main.js", "core/**", "steps/**", "preload.js", "preload-settings.js", "renderer/**", "assets/**"],
-    "win": { "target": "nsis", "icon": "assets/icon.ico" },
-    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true }
+    "files": [
+      "main.js",
+      "core/**",
+      "steps/**",
+      "preload.js",
+      "preload-settings.js",
+      "renderer/**",
+      "assets/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "artifactName": "Babys-Breath-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Vitrecan",
+        "repo": "Babys_Breath"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0"
   }
 }

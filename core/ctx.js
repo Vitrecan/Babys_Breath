@@ -51,4 +51,6 @@ module.exports = {
   drain: null,                     // set by step08 (play queued reactions)
   hideFor: null,                   // set by step09 (hours)
   showPet: null,                   // set by step09
+  updateReady: '',                 // version string once an update is downloaded (step16)
+  installUpdate: null,             // set by step16
 };

@@ -23,6 +23,7 @@ const STEPS = [
   require('./steps/step13_wireSettings'),
   require('./steps/step14_createTray'),
   require('./steps/step15_firstRunWelcome'),
+  require('./steps/step16_checkForUpdates'),
 ];
 
 async function main() {
