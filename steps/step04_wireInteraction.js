@@ -1,7 +1,7 @@
 // STEP 4: pet mouse interaction: click-through, drag, click, right-click menu, mute title
 const { app, Menu, screen, ipcMain, shell } = require('electron');
 const ctx = require('../core/ctx');
-const { setState, saveConfig, pick, openSettings } = require('../core/helpers');
+const { setState, saveConfig, pick, openSettings, movePet } = require('../core/helpers');
 
 module.exports = async function step04_wireInteraction() {
   ipcMain.on('pet:hover', (_, over) => {
@@ -20,7 +20,7 @@ module.exports = async function step04_wireInteraction() {
   ipcMain.on('pet:dragMove', () => {
     if (!ctx.brain.dragging) return;
     const c = screen.getCursorScreenPoint(), o = ctx.brain.dragOffset;
-    ctx.win.setPosition(c.x - o.x, c.y - o.y);
+    movePet(c.x - o.x, c.y - o.y);
   });
   ipcMain.on('pet:dragEnd', () => { ctx.brain.dragging = false; setState('idle'); });
 

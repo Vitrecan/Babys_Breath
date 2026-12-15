@@ -2,7 +2,7 @@
 // 'walk' wanders and bounces at screen edges. 'chase' heads for the cursor, then sits beside it.
 const { screen } = require('electron');
 const ctx = require('../core/ctx');
-const { setState, petDisplay, floorY } = require('../core/helpers');
+const { setState, petDisplay, floorY, movePet } = require('../core/helpers');
 
 const CHASE_SPEEDUP = 1.6;
 const CHASE_STOP_DISTANCE = 100; // px: sits this far from the cursor so it never covers it
@@ -35,7 +35,7 @@ module.exports = async function step06_startWalkLoop() {
       if (b.state === 'chase') { b.chaseUntil = 0; setState('sit'); } // cursor is past the edge: sit at the wall
       else { b.dir *= -1; setState('walk'); }
     }
-    ctx.win.setPosition(Math.round(nx), floorY());
+    movePet(nx, floorY());
   }, 16);
   ctx.timers.push(tick);
 };

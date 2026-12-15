@@ -40,7 +40,7 @@ module.exports = {
   watchedIds: [],
   titleIndex: [],                  // [{ id, keys: [lowercase titles] }]
   skin: null,
-  brain: { state: 'idle', dir: 1, dragging: false, dragOffset: null, falling: false, vy: 0, chaseUntil: 0 },
+  brain: { state: 'idle', dir: 1, dragging: false, dragOffset: null, falling: false, vy: 0, fy: 0, chaseUntil: 0 },
   hiddenUntil: 0,                  // ms timestamp, 0 = visible
   queue: [], busy: false, lastEvent: null,
   timers: [], airingTimers: [],

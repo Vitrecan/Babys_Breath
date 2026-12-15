@@ -33,6 +33,12 @@ function petDisplay() {
   const [x, y] = ctx.win.getPosition();
   return screen.getDisplayNearestPoint({ x: x + ctx.WIN_W / 2, y: y + ctx.WIN_H / 2 });
 }
+// The ONLY way the pet window is moved. It always passes the full size, because on Windows
+// with fractional display scaling, a bare setPosition can make the window drift or grow.
+function movePet(x, y) {
+  ctx.win.setBounds({ x: Math.round(x), y: Math.round(y), width: ctx.WIN_W, height: ctx.WIN_H });
+}
+
 function floorY() {
   const a = petDisplay().workArea; // work area = screen minus taskbar
   return a.y + a.height - ctx.WIN_H;
@@ -85,5 +91,5 @@ async function loadSkin() {
 
 module.exports = {
   readJson, writeJson, saveSeen, saveConfig, pick, titleOf, anilist,
-  setState, petDisplay, floorY, syncWatchlist, setStartup, settingsState, openSettings, loadSkin,
+  setState, petDisplay, floorY, movePet, syncWatchlist, setStartup, settingsState, openSettings, loadSkin,
 };
